@@ -1,7 +1,8 @@
-var express = require('express');
-var multer  = require('multer');
-var fs  = require('fs');
-var app = express();
+const express = require('express');
+const multer  = require('multer');
+const im = require('imagemagick');
+const fs  = require('fs');
+const app = express();
 
 app.set('view engine', 'ejs');
 
@@ -45,10 +46,16 @@ app.post('/upload', function (req, res, next) {
         }
         res.redirect("/?uploadage=gelukt")
 
-        // save in archive under the original filename
-        if (orgFilename) {
-            fs.cp(dir + targetFilename, old_dir + orgFilename, _ => {});
-        }
+        // resize file
+        const uploadedFile = dir + targetFilename;
+        im.convert([uploadedFile, "-resize", "x600", uploadedFile], (err) => {
+            if (!err) {
+                // save in archive under the original filename
+                if (orgFilename) {
+                    fs.cp(uploadedFile, old_dir + orgFilename, _ => {});
+                }
+            }
+        });
     });
 });
 app.get('/lastimage', (req, res) => {
