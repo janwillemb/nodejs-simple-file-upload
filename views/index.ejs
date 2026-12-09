@@ -3,10 +3,9 @@
 <head>
     <meta charset="utf-8">
     <title>Node.js Simple File Upload</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-alpha.6/css/bootstrap.min.css">
     <style>
         #uploadForm{
-            padding-top: 20px;
+            padding: 20px;
             display: flex;
             justify-content: space-between;
         }
@@ -16,21 +15,48 @@
         button.btn{
             flex: 0.15;
         }
+        #gelukt {
+            padding: 20px;
+            border: 5px dashed green;
+            margin: 10px;
+        }
+        #lastimage {
+            padding: 20px;
+            border: 1px solid silver;
+            max-width: 800px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
+        <p id="gelukt" style="display: none">
+            De uploadage is gelukt!
+        </p>
+        <p>
+            Laatst geuploade afbeelding:
+        </p>
+        <p>
+            <img src="/lastimage?" id="lastimage">
+        </p>
+        <p>
+            Uploadeer hier uw nieuwe afbeelding (jpeg, max 20MB):
+        </p>
         <form action="/upload" method="post" enctype="multipart/form-data">
-            <input type="file" name="files"
-            class="btn btn-primary" id="file"
-            multiple>
-            <button class="btn btn-primary" type="submit" style="border-radius: 4px;">
-                Upload
+            <input type="file" name="files" id="file">
+            <button type="submit">
+                Bevetigen
             </button>
         </form>
     </div>
     <script type="text/javascript">
         document.getElementById("file").value = "";
+
+        const url = new URL(window.location.href); 
+        const uploadage = url.searchParams.get('uploadage');
+        if (uploadage) {
+            document.getElementById("lastimage").src = document.getElementById("lastimage").src + Math.random();
+            document.getElementById("gelukt").style.display = "block";
+        }
     </script>
 </body>
 </html>
