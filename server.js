@@ -10,7 +10,7 @@ const dir = process.env.STORAGE_DIR;
 if (!fs.existsSync(dir)){
     fs.mkdirSync(dir);
 }
-const old_dir = dir + "archive/";
+const old_dir = process.env.ARCHIVE_DIR;
 if (!fs.existsSync(old_dir)){
     fs.mkdirSync(old_dir);
 }
