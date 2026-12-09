@@ -1,26 +1,35 @@
 var express = require('express');
 var multer  = require('multer');
 var fs  = require('fs');
-
 var app = express();
+
 app.set('view engine', 'ejs');
+
+const dir = process.env.STORAGE_DIR;
+if (!fs.existsSync(dir)){
+    fs.mkdirSync(dir);
+}
+const old_dir = dir + "archive/";
+if (!fs.existsSync(old_dir)){
+    fs.mkdirSync(old_dir);
+}
 
 app.get('/', (req, res) => {
     res.render('index');
 });
 
+let orgFilename;
+const targetFilename = process.env.CONST_FILE_NAME;
+
 var storage = multer.diskStorage({
     destination: function (req, file, callback) {
-        var dir = process.env.STORAGE_DIR;
-        if (!fs.existsSync(dir)){
-            fs.mkdirSync(dir);
-        }
         callback(null, dir);
     },
     filename: function (req, file, callback) {
-        let name = file.originalname;
-        if (process.env.CONST_FILE_NAME) {
-            name = process.env.CONST_FILE_NAME;
+        orgFilename = file.originalname;
+        let name = orgFilename;
+        if (targetFilename) {
+            name = targetFilename;
         }
         callback(null, name);
     }
@@ -32,13 +41,18 @@ var upload = multer({
 app.post('/upload', function (req, res, next) {
     upload(req, res, function (err) {
         if (err) {
-            return res.end("Something went wrong:(");
+            return res.end("Het ging mis :(");
         }
         res.redirect("/?uploadage=gelukt")
+
+        // save in archive under the original filename
+        if (orgFilename) {
+            fs.cp(dir + targetFilename, old_dir + orgFilename, _ => {});
+        }
     });
 });
 app.get('/lastimage', (req, res) => {
-    res.sendFile(process.env.STORAGE_DIR + process.env.CONST_FILE_NAME);
+    res.sendFile(dir + process.env.CONST_FILE_NAME);
 });
 
-app.listen(3000);
+app.listen(process.env.PORT || 4000);
