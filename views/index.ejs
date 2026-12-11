@@ -13,8 +13,16 @@
             border: 5px dashed green;
             margin: 10px;
         }
-        #lastimage {
+        #imageContainer {
+            max-width: 800px;
+            text-align: center;
+        }
+        img {
             max-width: 100%;
+            max-height: 480px;
+        }
+        .prev {
+            max-width: 50%;
         }
         #file {
             padding: 20px;
@@ -27,14 +35,9 @@
 </head>
 <body>
     <div class="container">
+        <h1>Uploadage</h1>
         <p id="gelukt" style="display: none">
             De uploadage is gelukt!
-        </p>
-        <p>
-            De vigerende afbeelding:
-        </p>
-        <p>
-            <img src="/lastimage?" id="lastimage">
         </p>
         <p>
             Uploadeer hier uw nieuwe afbeelding (jpeg, max 20MB):
@@ -48,6 +51,12 @@
                 Bevetigen
             </button>
         </form>
+        <h1>Afbeeldingen</h1>
+        <p id="imageContainer">
+            <img src="/lastimage?<%=hash%>" id="lastimage"><Br>
+            <img src="/lastimage/1?<%=hash%>" id="prevImage" class="prev"><br>
+            <img src="/lastimage/2?<%=hash%>" id="prevPrevImage" class="prev"><br>
+        </p>
     </div>
     <script type="text/javascript">
         document.getElementById("file").value = "";
@@ -55,7 +64,7 @@
         const url = new URL(window.location.href); 
         const uploadage = url.searchParams.get('uploadage');
         if (uploadage) {
-            document.getElementById("lastimage").src = document.getElementById("lastimage").src + Math.random();
+            document.getElementById("lastimage").src = document.getElementById("lastimage").src + ;
             document.getElementById("gelukt").style.display = "block";
         }
     </script>
