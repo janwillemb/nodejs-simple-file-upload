@@ -5,16 +5,8 @@
     <title>Abominatie fotolijstje</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        #uploadForm{
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-        }
-        input.btn{
-            flex: 0.8;
-        }
-        button.btn{
-            flex: 0.15;
+        body {
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
         }
         #gelukt {
             padding: 20px;
@@ -23,6 +15,13 @@
         }
         #lastimage {
             max-width: 100%;
+        }
+        #file {
+            padding: 20px;
+            border: 2px dotted blue;
+        }
+        input {
+            margin-bottom: 15px;
         }
     </style>
 </head>
@@ -40,8 +39,11 @@
         <p>
             Uploadeer hier uw nieuwe afbeelding (jpeg, max 20MB):
         </p>
-        <form action="/upload" method="post" enctype="multipart/form-data">
+        <form action="/upload" method="post" enctype="multipart/form-data" id="uploadForm">
             <input type="file" name="files" id="file">
+            <br>
+            <input type="checkbox" value="1" name="sharpen" id="sharpen"><label for="sharpen">Scherpstellen</label><br>
+            <input type="checkbox" value="1" name="colorize" id="colorize"><label for="colorize">Kleuren overdrijven</label><br>
             <button type="submit">
                 Bevetigen
             </button>

@@ -2,6 +2,9 @@ const express = require('express');
 const multer  = require('multer');
 const im = require('imagemagick');
 const fs  = require('fs');
+const path = require('path');
+const paletPng = path.resolve("./6color-palet.png");
+
 const app = express();
 
 app.set('view engine', 'ejs');
@@ -46,10 +49,38 @@ app.post('/upload', function (req, res, next) {
         }
         res.redirect("/?uploadage=gelukt")
 
-        // resize file
         const uploadedFile = dir + targetFilename;
-        im.convert([uploadedFile, "-resize", "x600", uploadedFile], (err) => {
-            if (!err) {
+        imargs = [uploadedFile]; //inputfile
+        // sharpen
+        if (req.body.sharpen) {
+            imargs.push("-sharpen");
+            imargs.push("0x3");
+        }
+        // resize to 600 height
+        imargs.push("-resize");
+        imargs.push("x600");
+        // modulate saturation
+        if (req.body.colorize) {
+            imargs.push("-modulate");
+            imargs.push("100,130");
+        }
+        // dithering
+        imargs.push("-define");
+        imargs.push("dither:diffusion-amount=80%");
+        imargs.push("-dither")
+        imargs.push("FloydSteinberg");
+        imargs.push("-remap");
+        imargs.push(paletPng);
+
+        // outputfile
+        imargs.push(uploadedFile);
+
+        console.log(imargs);
+
+        im.convert(imargs, (err) => {
+            if (err) {
+                console.log(err);
+            } else  {
                 // save in archive under the original filename
                 if (orgFilename) {
                     fs.cp(uploadedFile, old_dir + orgFilename, _ => {});
