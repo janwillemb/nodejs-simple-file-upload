@@ -1,97 +1,39 @@
-const express = require('express');
-const multer = require('multer');
-const im = require('imagemagick');
-const fs = require('fs');
-const path = require('path');
-const paletPng = path.resolve("./6color-palet.png");
+import express from 'express';
+import { cp } from 'fs';
+
+import storage from './storage.js';
+import { convertImage } from './magick.js';
 
 const app = express();
-
 app.set('view engine', 'ejs');
 
-const dir = process.env.STORAGE_DIR;
-if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir);
-}
-const old_dir = process.env.ARCHIVE_DIR;
-if (!fs.existsSync(old_dir)) {
-    fs.mkdirSync(old_dir);
-}
-
-app.get('/', (req, res) => {
+app.get('/', (_, res) => {
     res.render('index');
 });
 
-let orgFilename;
-const targetFilename = process.env.CONST_FILE_NAME;
-
-var storage = multer.diskStorage({
-    destination: function (req, file, callback) {
-        callback(null, dir);
-    },
-    filename: function (req, file, callback) {
-        orgFilename = file.originalname;
-        let name = orgFilename;
-        if (targetFilename) {
-            name = targetFilename;
-        }
-        callback(null, name);
-    }
-});
-var upload = multer({
-    storage: storage,
-    limits: { fileSize: 20000000 } // 20MB
-}).array('files', 12);
-app.post('/upload', function (req, res, next) {
-    upload(req, res, function (err) {
+app.post('/upload', (req, res) => {
+    storage.upload(req, res, function (err) {
         if (err) {
             return res.end("Het ging mis :(");
         }
-        convertImage(req.body);
-        res.redirect("/?uploadage=gelukt")
+        // upload van het originele bestand is gelukt, nu nog proberen te converterne (verkleinen en zo)
+        convertImage(storage.lastUploadedFilePath, req.body, (err) => {
+            res.redirect("/?uploadage=gelukt")
+
+            if (err) { // imagemagick is gefaald. 
+                console.log(err);
+            }
+
+            // save in archive under the original filename
+            if (req.orgFilename) {
+                cp(storage.lastUploadedFilePath, storage.archiveDir + req.orgFilename, _ => { });
+            }
+        });
     });
 });
-app.get('/lastimage', (req, res) => {
-    res.sendFile(dir + process.env.CONST_FILE_NAME);
+app.get('/lastimage', (_, res) => {
+    res.sendFile(storage.lastUploadedFilePath);
 });
 
 app.listen(process.env.PORT || 4000);
 
-function convertImage(config) {
-    const uploadedFile = dir + targetFilename;
-    const imargs = [uploadedFile]; //inputfile
-    // sharpen
-    if (config.sharpen) {
-        imargs.push("-sharpen");
-        imargs.push("0x3");
-    }
-    // resize to 600 height
-    imargs.push("-resize");
-    imargs.push("x600");
-    // modulate saturation
-    if (config.colorize) {
-        imargs.push("-modulate");
-        imargs.push("100,130");
-    }
-    // dithering
-    imargs.push("-define");
-    imargs.push("dither:diffusion-amount=80%");
-    imargs.push("-dither")
-    imargs.push("FloydSteinberg");
-    imargs.push("-remap");
-    imargs.push(paletPng);
-
-    // outputfile
-    imargs.push(uploadedFile);
-
-    im.convert(imargs, (err) => {
-        if (err) {
-            console.log(err);
-        } else {
-            // save in archive under the original filename
-            if (orgFilename) {
-                fs.cp(uploadedFile, old_dir + orgFilename, _ => { });
-            }
-        }
-    });
-}
