@@ -47,7 +47,7 @@ app.post('/upload', function (req, res, next) {
         if (err) {
             return res.end("Het ging mis :(");
         }
-        convertImage();
+        convertImage(req.body);
         res.redirect("/?uploadage=gelukt")
     });
 });
@@ -57,11 +57,11 @@ app.get('/lastimage', (req, res) => {
 
 app.listen(process.env.PORT || 4000);
 
-function convertImage() {
+function convertImage(config) {
     const uploadedFile = dir + targetFilename;
     const imargs = [uploadedFile]; //inputfile
     // sharpen
-    if (req.body.sharpen) {
+    if (config.sharpen) {
         imargs.push("-sharpen");
         imargs.push("0x3");
     }
@@ -69,7 +69,7 @@ function convertImage() {
     imargs.push("-resize");
     imargs.push("x600");
     // modulate saturation
-    if (req.body.colorize) {
+    if (config.colorize) {
         imargs.push("-modulate");
         imargs.push("100,130");
     }
